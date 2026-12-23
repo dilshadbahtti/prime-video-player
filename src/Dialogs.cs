@@ -14,7 +14,8 @@ internal static class Dialogs
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 90 };
         var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 90 };
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0), Children = { ok, cancel } });
-        var w = new Window { Title = title, Owner = owner, Width = 430, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, Content = panel };
+        var w = new Window { Title = title, Owner = owner, Width = 430, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, Content = panel,
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(29, 32, 37)), Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(215, 218, 224)) };
         ok.Click += (_, _) => { if (check() is { } problem) MessageBox.Show(w, problem, title); else w.DialogResult = true; };
         return w.ShowDialog() == true;
     }

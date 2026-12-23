@@ -31,8 +31,14 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Speed.ItemsSource = new[] { "0.25x", "0.5x", "1x", "2x", "4x", "8x", "16x" };
-        Speed.SelectedIndex = 2;
+        foreach (var rate in new[] { 0.25f, 0.5f, 1f, 1.5f, 2f, 4f, 8f, 16f })
+        {
+            var item = new MenuItem { Header = rate.ToString(System.Globalization.CultureInfo.InvariantCulture) + "x", Tag = rate, IsChecked = rate == 1f };
+            item.Click += Speed_Click;
+            SpeedMenu.Items.Add(item);
+        }
+        ShowMute();
+        SourceInitialized += (_, _) => DarkTitle();
         SetLayout(1);
         ListDevices();
         Seek.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, _) => _dragging = true));
@@ -76,7 +82,8 @@ public partial class MainWindow : Window
             tile.Enlarge += t => { if (Wall.Columns == 1 && _side > 1) ShowTiles(); else Enlarge(t); };
             tile.FullScreen += () => Dispatcher.BeginInvoke(() => Full_Click(this, new RoutedEventArgs()));
             tile.Dropped += files => Dispatcher.BeginInvoke(async () => await DropAsync(files));
-            tile.Plain = DvrMode.IsChecked != true;
+            tile.Plain = !DvrMode.IsChecked;
+            tile.MenuAsked += () => Dispatcher.BeginInvoke(ShowMenu);
             _tiles.Add(tile);
         }
         for (var i = side * side; i < _tiles.Count; i++) { StopRecording(_tiles[i]); _tiles[i].Clear(); _originals.Remove(_tiles[i]); }
@@ -107,7 +114,7 @@ public partial class MainWindow : Window
         _selected = tile;
     }
 
-    private void Layout_Click(object sender, RoutedEventArgs e) => SetLayout(int.Parse((string)((Button)sender).Tag));
+    private void Layout_Click(object sender, RoutedEventArgs e) => SetLayout(int.Parse((string)((FrameworkElement)sender).Tag));
 
     private VideoTile NextFree() => _tiles.Take(_side * _side).FirstOrDefault(t => t.Source.Length == 0) ?? _selected;
 
@@ -116,8 +123,8 @@ public partial class MainWindow : Window
 
     private void Dvr_Click(object sender, RoutedEventArgs e)
     {
-        var dvr = DvrMode.IsChecked == true;
-        DvrTools.Visibility = DvrTab.Visibility = AllTiles.Visibility = Side.Visibility = dvr ? Visibility.Visible : Visibility.Collapsed;
+        var dvr = DvrMode.IsChecked;
+        DvrTab.Visibility = AllTiles.Visibility = Side.Visibility = dvr ? Visibility.Visible : Visibility.Collapsed;
         foreach (var t in _tiles) t.Plain = !dvr;
         if (dvr) { Side.SelectedIndex = 1; return; }
         AllTiles.IsChecked = false; Side.SelectedIndex = 0;
@@ -127,7 +134,7 @@ public partial class MainWindow : Window
     private void List_Click(object sender, RoutedEventArgs e)
     {
         Side.Visibility = Side.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        if (DvrMode.IsChecked != true) Side.SelectedIndex = 0;
+        if (!DvrMode.IsChecked) Side.SelectedIndex = 0;
     }
 
     private void Subtitles_Click(object sender, RoutedEventArgs e)
@@ -230,13 +237,14 @@ public partial class MainWindow : Window
     // ------------------------------------------------------------ controls
     private IEnumerable<VideoTile> Targets() => AllTiles.IsChecked == true ? _tiles.Where(t => t.Source.Length > 0) : new[] { _selected }.Where(t => t.Source.Length > 0);
 
-    private float Rate => float.Parse(((string)Speed.SelectedItem).TrimEnd('x'), System.Globalization.CultureInfo.InvariantCulture);
+    private float _rate = 1f;
+    private bool _muted;
 
     private void Apply(VideoTile t)
     {
         if (t.Player == null) return;
-        t.Player.Volume = (int)Volume.Value; t.Player.Mute = Muted.IsChecked == true;
-        if (!t.Live) t.Player.Rate = Rate;
+        t.Player.Volume = (int)Volume.Value; t.Player.Mute = _muted;
+        if (!t.Live) t.Player.Rate = _rate;
     }
 
     private void PlayPause_Click(object sender, RoutedEventArgs e)
@@ -256,8 +264,52 @@ public partial class MainWindow : Window
     }
 
     private void Frame_Click(object sender, RoutedEventArgs e) { foreach (var t in Targets()) t.Player!.NextFrame(); }
-    private void Speed_Changed(object sender, SelectionChangedEventArgs e) { foreach (var t in _tiles) if (t.Source.Length > 0) Apply(t); }
-    private void Volume_Changed(object sender, RoutedEventArgs e) { if (Volume != null && Muted != null) foreach (var t in _tiles) if (t.Source.Length > 0) Apply(t); }
+    private void ApplyAll() { foreach (var t in _tiles) if (t.Source.Length > 0) Apply(t); }
+    private void Volume_Changed(object sender, RoutedEventArgs e) => ApplyAll();
+
+    private void Speed_Click(object sender, RoutedEventArgs e)
+    {
+        _rate = (float)((MenuItem)sender).Tag;
+        foreach (MenuItem item in SpeedMenu.Items) item.IsChecked = (float)item.Tag == _rate;
+        SpeedText.Text = _rate == 1f ? "" : ((MenuItem)sender).Header.ToString();
+        ApplyAll();
+    }
+
+    private void ShowMute() => MuteIcon.Data = System.Windows.Media.Geometry.Parse(_muted
+        ? "M4,9 H8 L13,5 V19 L8,15 H4 Z M15,9.5 L16.5,8 L18.5,10 L20.5,8 L22,9.5 L20,11.5 L22,13.5 L20.5,15 L18.5,13 L16.5,15 L15,13.5 L17,11.5 Z"
+        : "M4,9 H8 L13,5 V19 L8,15 H4 Z M15,8 C17.6,10 17.6,14 15,16 L16,17.3 C19.6,14.6 19.6,9.4 16,6.7 Z");
+
+    private void Mute_Click(object sender, RoutedEventArgs e) { _muted = !_muted; ShowMute(); ApplyAll(); }
+    private void Louder_Click(object sender, RoutedEventArgs e) => Volume.Value += 5;
+    private void Quieter_Click(object sender, RoutedEventArgs e) => Volume.Value -= 5;
+    private void Exit_Click(object sender, RoutedEventArgs e) => Close();
+    private void Keys_Click(object sender, RoutedEventArgs e) => Say("Space: play / pause\nLeft, Right: 5 seconds back / forward\nUp, Down: volume\nM: mute\nF or F11: full screen (Esc to leave)\nL: file list\nS: snapshot\n. (dot): one frame forward\nCtrl+O: open");
+    private void About_Click(object sender, RoutedEventArgs e) => Say("Prime Video Player 1.0.0\nby Dilshad\n\nVideo engine: VLC (videolan.org). Recording and conversion: FFmpeg (ffmpeg.org).");
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
+    private void DarkTitle()
+    {
+        var on = 1;
+        _ = DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 20, ref on, sizeof(int));
+    }
+
+    // right click on the picture
+    private void ShowMenu()
+    {
+        var menu = new ContextMenu { Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
+        void Add(string text, RoutedEventHandler run) { var item = new MenuItem { Header = text }; item.Click += run; menu.Items.Add(item); }
+        Add("Open files...", OpenFiles_Click);
+        Add("Play / Pause", PlayPause_Click);
+        Add("Stop", Stop_Click);
+        menu.Items.Add(new Separator());
+        Add("Full screen", Full_Click);
+        Add("Take snapshot", Snapshot_Click);
+        Add("Load subtitle file...", Subtitles_Click);
+        Add("File list", List_Click);
+        menu.IsOpen = true;
+    }
 
     private void SeekTo(double value)
     {
@@ -269,7 +321,9 @@ public partial class MainWindow : Window
         if (e.OriginalSource is TextBox or PasswordBox) return;
         if (e.Key == Key.Space) PlayPause_Click(sender, e);
         else if (e.Key is Key.F11 or Key.F) Full_Click(sender, e);
-        else if (e.Key == Key.M) { Muted.IsChecked = Muted.IsChecked != true; Volume_Changed(sender, e); }
+        else if (e.Key == Key.M) Mute_Click(sender, e);
+        else if (e.Key == Key.L) List_Click(sender, e);
+        else if (e.Key == Key.O && Keyboard.Modifiers == ModifierKeys.Control) OpenFiles_Click(sender, e);
         else if (e.Key is Key.Up or Key.Down) Volume.Value += e.Key == Key.Up ? 5 : -5;
         else if (e.Key == Key.Escape && _full) Full_Click(sender, e);
         else if (e.Key is Key.Left or Key.Right) foreach (var t in Targets().Where(t => !t.Live)) t.Player!.Time = Math.Max(0, t.Player.Time + (e.Key == Key.Left ? -5000 : 5000));
@@ -294,7 +348,7 @@ public partial class MainWindow : Window
     private void Tick()
     {
         // the simple player goes on to the next file of the list by itself
-        if (DvrMode.IsChecked != true && _selected.Source.Length > 0 && !_selected.Live && _selected.Player?.State == PlayState.Ended
+        if (!DvrMode.IsChecked && _selected.Source.Length > 0 && !_selected.Live && _selected.Player?.State == PlayState.Ended
             && Playlist.SelectedIndex >= 0 && Playlist.SelectedIndex < Playlist.Items.Count - 1 && _ended != _selected.Source)
         {
             _ended = _selected.Source;
@@ -320,7 +374,9 @@ public partial class MainWindow : Window
             r.Dispose();
             _recording[t] = new LiveRecorder(t.Source, OutputName(t.Label, ".ts"));
         }
-        RecordButton.Content = _recording.ContainsKey(_selected) ? "⏹ Stop recording" : "⏺ Record live";
+        RecordButton.Header = _recording.ContainsKey(_selected) ? "Stop recording" : "Record live camera";
+        var playing = _selected.Player?.State == PlayState.Playing;
+        PlayIcon.Data = System.Windows.Media.Geometry.Parse(playing ? "M7,5 H10.5 V19 H7 Z M13.5,5 H17 V19 H13.5 Z" : "M8,5 L19,12 L8,19 Z");
         if (_selected.Player is not { } p || _selected.Source.Length == 0) { TimeText.Text = "00:00 / 00:00"; if (!_dragging) Seek.Value = 0; return; }
         var length = p.Length; var now = p.Time; var (w, h) = p.Size;
         TimeText.Text = (_selected.Live ? "LIVE " + Time(now) : Time(now) + " / " + Time(length)) + (w > 0 ? $"   {w}x{h}" : "");
