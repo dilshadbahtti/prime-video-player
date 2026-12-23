@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Forms.Integration;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
 
 namespace PrimeVideoPlayer;
 
@@ -53,11 +52,8 @@ public sealed class VideoTile : Border
     /// <summary>What an empty screen shows: the app's sign, dimmed.</summary>
     private static UIElement Logo()
     {
-        var art = new Grid { Width = 128, Height = 128 };
-        art.Children.Add(new Ellipse { Fill = new SolidColorBrush(Color.FromRgb(255, 138, 31)) });
-        art.Children.Add(new Ellipse { Margin = new Thickness(9), Fill = new SolidColorBrush(Color.FromRgb(29, 32, 37)) });
-        art.Children.Add(new Path { Data = Geometry.Parse("M52,40 L92,64 L52,88 Z"), Fill = Brushes.White });
-        var stack = new StackPanel { Opacity = 0.55 };
+        var art = new Image { Width = 140, Height = 140, Source = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/app.ico"), System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Decoder.Frames.OrderByDescending(f => f.PixelWidth).First() };
+        var stack = new StackPanel { Opacity = 0.8 };
         stack.Children.Add(art);
         stack.Children.Add(new TextBlock { Text = "Prime Video Player", Foreground = Brushes.White, FontSize = 22, FontWeight = FontWeights.Light, Margin = new Thickness(0, 14, 0, 0), HorizontalAlignment = HorizontalAlignment.Center });
         return new Viewbox { Child = stack, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(20), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
