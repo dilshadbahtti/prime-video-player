@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace PrimeVideoPlayer;
 
 /// <summary>The few calls of VLC's library that the player needs.</summary>
-public static class Vlc
+public static partial class Vlc
 {
     private const string Lib = "libvlc";
     public static string Folder { get; set; } = Path.Combine(AppContext.BaseDirectory, "engine", "vlc");
@@ -18,6 +18,7 @@ public static class Vlc
 
     /// <summary>More start options, e.g. for tests without a screen.</summary>
     public static List<string> Extra { get; } = new();
+    public static bool HardwareDecoding { get; set; } = true;
 
     private static IntPtr _instance;
     public static IntPtr Instance
@@ -25,7 +26,7 @@ public static class Vlc
         get
         {
             if (_instance != IntPtr.Zero) return _instance;
-            var args = new[] { "--no-video-title-show", "--quiet", "--no-snapshot-preview", "--avcodec-hw=any" }.Concat(Extra).ToArray();
+            var args = new[] { "--no-video-title-show", "--quiet", "--no-snapshot-preview", HardwareDecoding ? "--avcodec-hw=any" : "--avcodec-hw=none" }.Concat(Extra).ToArray();
             _instance = libvlc_new(args.Length, args);
             return _instance != IntPtr.Zero ? _instance : throw new InvalidOperationException("The video engine could not start.");
         }
@@ -60,7 +61,7 @@ public static class Vlc
 public enum PlayState { Idle, Opening, Buffering, Playing, Paused, Stopped, Ended, Error }
 
 /// <summary>One picture on screen: a file or a camera.</summary>
-public sealed class Player : IDisposable
+public sealed partial class Player : IDisposable
 {
     private IntPtr _p;
     public Player(IntPtr window)

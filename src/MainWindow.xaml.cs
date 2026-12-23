@@ -38,6 +38,8 @@ public partial class MainWindow : Window
             SpeedMenu.Items.Add(item);
         }
         ShowMute();
+        Vlc.HardwareDecoding = _settings.HardwareDecoding;
+        SetUpMore();
         SourceInitialized += (_, _) => DarkTitle();
         SetLayout(1);
         ListDevices();
@@ -60,7 +62,8 @@ public partial class MainWindow : Window
             _stopping = true;
             // the pictures are stopped while their windows still exist, and off the window's own thread, or VLC can hang
             _closing.Cancel(); _timer.Stop(); Hide();
-            foreach (var t in _tiles) StopRecording(t);
+            foreach (var t in _tiles) { Remember(t); StopRecording(t); }
+            _settings.Volume = (int)Volume.Value; _settings.Save();
             var stop = Task.Run(() => { foreach (var t in _tiles) t.Close(); });
             var done = await Task.WhenAny(stop, Task.Delay(5000)) == stop;
             try { if (Directory.Exists(_temp)) Directory.Delete(_temp, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -187,6 +190,7 @@ public partial class MainWindow : Window
     {
         var source = file;
         var ask = _asked[tile] = new object();
+        Remember(tile);
         if (Recordings.IsDvr(file) && !_prepared.TryGetValue(file, out source!))
         {
             Status.Text = "Preparing " + Path.GetFileName(file) + " ...";
@@ -202,7 +206,9 @@ public partial class MainWindow : Window
         }
         if (_asked[tile] != ask) return;   // something else was asked for while this was being prepared
         _originals[tile] = file; StopRecording(tile);
-        tile.Play(source, Path.GetFileName(file), live: false);
+        var resume = _settings.Resume && _settings.Positions.TryGetValue(file, out var left) ? new[] { ":start-time=" + left / 1000 } : Array.Empty<string>();
+        tile.Play(source, Path.GetFileName(file), live: false, resume);
+        _settings.Opened(file);
         Title = Path.GetFileName(file) + " - Prime Video Player";
         Apply(tile);
         Status.Text = Path.GetFileName(file);
@@ -244,6 +250,7 @@ public partial class MainWindow : Window
     {
         if (t.Player == null) return;
         t.Player.Volume = (int)Volume.Value; t.Player.Mute = _muted;
+        t.Player.Use(_effects);
         if (!t.Live) t.Player.Rate = _rate;
     }
 
@@ -260,7 +267,7 @@ public partial class MainWindow : Window
 
     private void Stop_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var t in Targets().ToList()) { StopRecording(t); t.Clear(); _originals.Remove(t); }
+        foreach (var t in Targets().ToList()) { Remember(t); StopRecording(t); t.Clear(); _originals.Remove(t); }
     }
 
     private void Frame_Click(object sender, RoutedEventArgs e) { foreach (var t in Targets()) t.Player!.NextFrame(); }
@@ -283,7 +290,7 @@ public partial class MainWindow : Window
     private void Louder_Click(object sender, RoutedEventArgs e) => Volume.Value += 5;
     private void Quieter_Click(object sender, RoutedEventArgs e) => Volume.Value -= 5;
     private void Exit_Click(object sender, RoutedEventArgs e) => Close();
-    private void Keys_Click(object sender, RoutedEventArgs e) => Say("Space: play / pause\nLeft, Right: 5 seconds back / forward\nUp, Down: volume\nM: mute\nF or F11: full screen (Esc to leave)\nL: file list\nS: snapshot\n. (dot): one frame forward\nCtrl+O: open");
+    private void Keys_Click(object sender, RoutedEventArgs e) => Say("Space: play / pause\nLeft, Right: 5 seconds back / forward\nUp, Down: volume\nM: mute\nF or F11: full screen (Esc to leave)\nL: file list\nS: snapshot\n. (dot): one frame forward\nCtrl+O: open files\nCtrl+N: network stream\nCtrl+T: jump to time\nCtrl+E: effects\nCtrl+I: media information\nCtrl+H: minimal interface\nCtrl+P: preferences");
     private void About_Click(object sender, RoutedEventArgs e) => Say("Prime Video Player 1.0.0\nby Dilshad\n\nVideo engine: VLC (videolan.org). Recording and conversion: FFmpeg (ffmpeg.org).");
 
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
@@ -307,7 +314,9 @@ public partial class MainWindow : Window
         Add("Full screen", Full_Click);
         Add("Take snapshot", Snapshot_Click);
         Add("Load subtitle file...", Subtitles_Click);
-        Add("File list", List_Click);
+        Add("Effects and filters...", Effects_Click);
+        Add("Media information...", MediaInfo_Click);
+        Add("Playlist", List_Click);
         menu.IsOpen = true;
     }
 
@@ -319,13 +328,25 @@ public partial class MainWindow : Window
     private void Keys_Down(object sender, KeyEventArgs e)
     {
         if (e.OriginalSource is TextBox or PasswordBox) return;
-        if (e.Key == Key.Space) PlayPause_Click(sender, e);
+        if (Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            Action? run = e.Key switch
+            {
+                Key.O => () => OpenFiles_Click(sender, e), Key.F => () => OpenFolder_Click(sender, e), Key.N => () => OpenStream_Click(sender, e), Key.V => () => Paste_Click(sender, e),
+                Key.Y => () => SaveList_Click(sender, e), Key.R => () => Export_Click(sender, e), Key.Q => Close, Key.T => () => JumpTo_Click(sender, e), Key.E => () => Effects_Click(sender, e),
+                Key.I => () => MediaInfo_Click(sender, e), Key.P => () => Preferences_Click(sender, e), Key.L => () => List_Click(sender, e), Key.H => () => Minimal_Click(sender, e), _ => null,
+            };
+            if (run != null) { e.Handled = true; run(); }
+            return;
+        }
+        if (e.Key == Key.F1) Keys_Click(sender, e);
+        else if (e.Key == Key.Space) PlayPause_Click(sender, e);
         else if (e.Key is Key.F11 or Key.F) Full_Click(sender, e);
         else if (e.Key == Key.M) Mute_Click(sender, e);
         else if (e.Key == Key.L) List_Click(sender, e);
-        else if (e.Key == Key.O && Keyboard.Modifiers == ModifierKeys.Control) OpenFiles_Click(sender, e);
         else if (e.Key is Key.Up or Key.Down) Volume.Value += e.Key == Key.Up ? 5 : -5;
         else if (e.Key == Key.Escape && _full) Full_Click(sender, e);
+        else if (e.Key == Key.Escape && _minimal) Minimal_Click(sender, e);
         else if (e.Key is Key.Left or Key.Right) foreach (var t in Targets().Where(t => !t.Live)) t.Player!.Time = Math.Max(0, t.Player.Time + (e.Key == Key.Left ? -5000 : 5000));
         else if (e.Key == Key.OemPeriod) Frame_Click(sender, e);
         else if (e.Key == Key.S) Snapshot_Click(sender, e);
@@ -347,13 +368,14 @@ public partial class MainWindow : Window
 
     private void Tick()
     {
-        // the simple player goes on to the next file of the list by itself
-        if (!DvrMode.IsChecked && _selected.Source.Length > 0 && !_selected.Live && _selected.Player?.State == PlayState.Ended
-            && Playlist.SelectedIndex >= 0 && Playlist.SelectedIndex < Playlist.Items.Count - 1 && _ended != _selected.Source)
+        // the simple player goes on by itself: next file, repeat or shuffle
+        if (!DvrMode.IsChecked && _selected.Source.Length > 0 && !_selected.Live && _selected.Player?.State == PlayState.Ended && _ended != _selected.Source)
         {
             _ended = _selected.Source;
-            _ = Step(1);
+            if (_originals.TryGetValue(_selected, out var done)) _settings.Positions.Remove(done);
+            _ = FinishedAsync();
         }
+        else if (_selected.Player?.State == PlayState.Playing) _ended = "";
         // a camera that dropped out is asked again after a few seconds
         foreach (var t in _tiles.Where(t => t.Live && t.Source.Length > 0 && t.Player != null))
         {

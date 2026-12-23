@@ -20,6 +20,30 @@ internal static class Dialogs
         return w.ShowDialog() == true;
     }
 
+    /// <summary>One line of text; null if cancelled or left empty.</summary>
+    public static string? Prompt(Window owner, string title, string label, string start)
+    {
+        var box = new TextBox { Text = start };
+        box.Loaded += (_, _) => { box.Focus(); box.SelectAll(); };
+        return Form(owner, title, new (string, FrameworkElement)[] { (label, box) }, () => null) && box.Text.Trim().Length > 0 ? box.Text.Trim() : null;
+    }
+
+    public static void Text(Window owner, string title, string text)
+    {
+        var box = new TextBox { Text = text, IsReadOnly = true, Height = 320, TextWrapping = TextWrapping.NoWrap, FontFamily = new System.Windows.Media.FontFamily("Consolas"),
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        Form(owner, title, new (string, FrameworkElement)[] { (title, box) }, () => null);
+    }
+
+    public static bool Preferences(Window owner, Settings s)
+    {
+        var resume = new CheckBox { Content = "Continue long videos from where I stopped", IsChecked = s.Resume, Foreground = System.Windows.Media.Brushes.White };
+        var hardware = new CheckBox { Content = "Use the video card for decoding (takes effect next start)", IsChecked = s.HardwareDecoding, Foreground = System.Windows.Media.Brushes.White };
+        if (!Form(owner, "Preferences", new (string, FrameworkElement)[] { ("Playback", resume), ("Video", hardware) }, () => null)) return false;
+        s.Resume = resume.IsChecked == true; s.HardwareDecoding = hardware.IsChecked == true;
+        return true;
+    }
+
     public static bool EditDevice(Window owner, Device d)
     {
         var name = new TextBox { Text = d.Name };

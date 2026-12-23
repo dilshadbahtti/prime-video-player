@@ -3,34 +3,74 @@
         WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="Window_Drop">
     <DockPanel>
         <Menu x:Name="TopBar" DockPanel.Dock="Top" Padding="4,1">
-            <MenuItem Header="_File">
+            <MenuItem Header="_Media">
                 <MenuItem Header="Open files..." InputGestureText="Ctrl+O" Click="OpenFiles_Click"/>
-                <MenuItem Header="Open folder..." Click="OpenFolder_Click"/>
-                <MenuItem Header="Save as MP4 / cut a part..." Click="Export_Click"/>
-                <MenuItem Header="Take snapshot" InputGestureText="S" Click="Snapshot_Click"/>
+                <MenuItem Header="Open folder..." InputGestureText="Ctrl+F" Click="OpenFolder_Click"/>
+                <MenuItem Header="Open network stream..." InputGestureText="Ctrl+N" Click="OpenStream_Click"/>
+                <MenuItem Header="Open address from clipboard..." InputGestureText="Ctrl+V" Click="Paste_Click"/>
+                <MenuItem x:Name="RecentMenu" Header="Open recent"/>
                 <Separator/>
-                <MenuItem Header="Exit" Click="Exit_Click"/>
+                <MenuItem Header="Open playlist..." Click="OpenList_Click"/>
+                <MenuItem Header="Save playlist..." InputGestureText="Ctrl+Y" Click="SaveList_Click"/>
+                <MenuItem Header="Convert / Save..." InputGestureText="Ctrl+R" Click="Export_Click"/>
+                <Separator/>
+                <MenuItem Header="Quit at end of playlist" Click="QuitAtEnd_Click" IsCheckable="True"/>
+                <MenuItem Header="Quit" InputGestureText="Ctrl+Q" Click="Exit_Click"/>
             </MenuItem>
-            <MenuItem Header="_Playback">
+            <MenuItem Header="P_layback">
                 <MenuItem Header="Play / Pause" InputGestureText="Space" Click="PlayPause_Click"/>
                 <MenuItem Header="Stop" Click="Stop_Click"/>
-                <MenuItem Header="Previous file" Click="Previous_Click"/>
-                <MenuItem Header="Next file" Click="Next_Click"/>
+                <MenuItem Header="Previous" Click="Previous_Click"/>
+                <MenuItem Header="Next" Click="Next_Click"/>
+                <Separator/>
+                <MenuItem Header="Jump forward 10 seconds" InputGestureText="Right: 5 s" Click="JumpForward_Click"/>
+                <MenuItem Header="Jump back 10 seconds" InputGestureText="Left: 5 s" Click="JumpBack_Click"/>
+                <MenuItem Header="Jump to time..." InputGestureText="Ctrl+T" Click="JumpTo_Click"/>
                 <MenuItem Header="One frame forward" InputGestureText="." Click="Frame_Click"/>
                 <Separator/>
                 <MenuItem x:Name="SpeedMenu" Header="Speed"/>
+                <MenuItem x:Name="ChapterMenu" Header="Chapter"/>
+                <MenuItem x:Name="BookmarkMenu" Header="Bookmarks"/>
+                <Separator/>
+                <MenuItem x:Name="RepeatItem" Header="Repeat: off" Click="Repeat_Click"/>
+                <MenuItem x:Name="ShuffleItem" Header="Shuffle" Click="Shuffle_Click"/>
             </MenuItem>
             <MenuItem Header="_Audio">
-                <MenuItem Header="Volume up" InputGestureText="Up" Click="Louder_Click"/>
-                <MenuItem Header="Volume down" InputGestureText="Down" Click="Quieter_Click"/>
+                <MenuItem x:Name="AudioTrackMenu" Header="Audio track"/>
+                <MenuItem x:Name="DeviceMenu" Header="Audio device"/>
+                <MenuItem x:Name="StereoMenu" Header="Stereo mode"/>
+                <Separator/>
+                <MenuItem Header="Increase volume" InputGestureText="Up" Click="Louder_Click"/>
+                <MenuItem Header="Decrease volume" InputGestureText="Down" Click="Quieter_Click"/>
                 <MenuItem Header="Mute" InputGestureText="M" Click="Mute_Click"/>
             </MenuItem>
-            <MenuItem Header="_Subtitles">
-                <MenuItem Header="Load subtitle file..." Click="Subtitles_Click"/>
-            </MenuItem>
-            <MenuItem Header="_View">
+            <MenuItem Header="_Video">
+                <MenuItem x:Name="VideoTrackMenu" Header="Video track"/>
+                <Separator/>
                 <MenuItem Header="Full screen" InputGestureText="F" Click="Full_Click"/>
-                <MenuItem Header="File list" InputGestureText="L" Click="List_Click"/>
+                <Separator/>
+                <MenuItem x:Name="ZoomMenu" Header="Zoom"/>
+                <MenuItem x:Name="AspectMenu" Header="Aspect ratio"/>
+                <MenuItem x:Name="CropMenu" Header="Crop"/>
+                <MenuItem x:Name="DeinterlaceMenu" Header="Deinterlace"/>
+                <Separator/>
+                <MenuItem Header="Take snapshot" InputGestureText="S" Click="Snapshot_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Subtitle">
+                <MenuItem Header="Add subtitle file..." Click="Subtitles_Click"/>
+                <MenuItem x:Name="SubTrackMenu" Header="Subtitle track"/>
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <MenuItem Header="Effects and filters..." InputGestureText="Ctrl+E" Click="Effects_Click"/>
+                <MenuItem Header="Media information..." InputGestureText="Ctrl+I" Click="MediaInfo_Click"/>
+                <Separator/>
+                <MenuItem Header="Preferences..." InputGestureText="Ctrl+P" Click="Preferences_Click"/>
+            </MenuItem>
+            <MenuItem Header="Vie_w">
+                <MenuItem Header="Playlist" InputGestureText="Ctrl+L" Click="List_Click"/>
+                <MenuItem x:Name="OnTopItem" Header="Always on top" IsCheckable="True" Click="OnTop_Click"/>
+                <MenuItem Header="Minimal interface" InputGestureText="Ctrl+H" Click="Minimal_Click"/>
+                <MenuItem Header="Full screen interface" InputGestureText="F11" Click="Full_Click"/>
             </MenuItem>
             <MenuItem Header="_DVR">
                 <MenuItem x:Name="DvrMode" Header="Camera mode" IsCheckable="True" Checked="Dvr_Click" Unchecked="Dvr_Click"/>
@@ -45,7 +85,7 @@
                 <MenuItem Header="16 screens" Tag="4" Click="Layout_Click"/>
             </MenuItem>
             <MenuItem Header="_Help">
-                <MenuItem Header="Keyboard keys" Click="Keys_Click"/>
+                <MenuItem Header="Keyboard keys" InputGestureText="F1" Click="Keys_Click"/>
                 <MenuItem Header="About" Click="About_Click"/>
             </MenuItem>
         </Menu>
@@ -68,6 +108,9 @@
                         <Button Style="{StaticResource Icon}" Click="Previous_Click" ToolTip="Previous file" AutomationProperties.Name="Previous"><Path Style="{StaticResource Glyph}" Data="M6,6 H8.5 V18 H6 Z M19,6 L10,12 L19,18 Z"/></Button>
                         <Button Style="{StaticResource Icon}" Click="Next_Click" ToolTip="Next file" AutomationProperties.Name="Next"><Path Style="{StaticResource Glyph}" Data="M15.5,6 H18 V18 H15.5 Z M5,6 L14,12 L5,18 Z"/></Button>
                         <Button Style="{StaticResource Icon}" Click="OpenFiles_Click" ToolTip="Open (Ctrl+O)" AutomationProperties.Name="Open"><Path Style="{StaticResource Glyph}" Data="M12,5 L19,14 H5 Z M5,16 H19 V19 H5 Z"/></Button>
+                        <Button Style="{StaticResource Icon}" Click="Effects_Click" ToolTip="Effects and filters (Ctrl+E)" AutomationProperties.Name="Effects"><Path Style="{StaticResource Glyph}" Data="M5,4 H7 V12 H5 Z M3,13 H9 V16 H3 Z M5,17 H7 V20 H5 Z M11,4 H13 V6 H11 Z M9,7 H15 V10 H9 Z M11,11 H13 V20 H11 Z M17,4 H19 V14 H17 Z M15,15 H21 V18 H15 Z M17,19 H19 V20 H17 Z"/></Button>
+                        <Button Style="{StaticResource Icon}" Click="Repeat_Click" ToolTip="Repeat: off, list, file" AutomationProperties.Name="Repeat"><Grid><Path x:Name="RepeatIcon" Style="{StaticResource Glyph}" Data="M7,6 H17 V3 L21,7 L17,11 V8 H7 V12 H5 V8 C5,7 6,6 7,6 Z M17,18 H7 V21 L3,17 L7,13 V16 H17 V12 H19 V16 C19,17 18,18 17,18 Z"/><TextBlock x:Name="RepeatOne" Text="1" FontSize="8" FontWeight="Bold" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/></Grid></Button>
+                        <Button Style="{StaticResource Icon}" Click="Shuffle_Click" ToolTip="Shuffle" AutomationProperties.Name="Shuffle"><Path x:Name="ShuffleIcon" Style="{StaticResource Glyph}" Data="M3,6 H7.5 L15.5,16 H17 V13 L21,17 L17,21 V18 H14.5 L6.5,8 H3 Z M3,16 H6.5 L8.8,13.2 L10.1,14.8 L7.5,18 H3 Z M17,3 L21,7 L17,11 V8 H15.5 L13.2,10.8 L11.9,9.2 L14.5,6 H17 Z"/></Button>
                         <CheckBox x:Name="AllTiles" Visibility="Collapsed" Content="All screens" Foreground="{StaticResource Text}" Focusable="False" VerticalAlignment="Center" Margin="12,0,0,0"/>
                         <TextBlock x:Name="Status" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="12,0" MaxWidth="330" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
@@ -76,7 +119,7 @@
         </Border>
         <TabControl x:Name="Side" DockPanel.Dock="Right" Width="240" Visibility="Collapsed">
             <TabItem Header="Files">
-                <ListBox x:Name="Playlist" MouseDoubleClick="Playlist_DoubleClick" DisplayMemberPath="Name" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                <ListBox x:Name="Playlist" MouseDoubleClick="Playlist_DoubleClick" KeyDown="Playlist_KeyDown" DisplayMemberPath="Name" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
             </TabItem>
             <TabItem x:Name="DvrTab" Header="Cameras" Visibility="Collapsed">
                 <DockPanel>

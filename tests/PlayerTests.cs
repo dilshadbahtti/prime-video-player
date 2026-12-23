@@ -128,6 +128,40 @@ public sealed class PlayerTests : IDisposable
     }
 
     [Fact]
+    public void Playlists_and_remembered_places()
+    {
+        File.WriteAllText(At("a.mp4"), "x");
+        Settings.SaveList(At("list.m3u8"), new[] { At("a.mp4"), At("missing.mp4") });
+        Assert.Equal(new[] { At("a.mp4") }, Settings.ReadList(At("list.m3u8")));
+        Settings.File = At("settings.json");
+        var s = new Settings();
+        for (var i = 0; i < 20; i++) s.Opened("file" + i);
+        s.Opened("FILE5");
+        Assert.Equal(12, s.Recent.Count); Assert.Equal("FILE5", s.Recent[0]);
+        s.Left("long", 60_000, 600_000); s.Left("short", 60_000, 90_000);
+        s.Save();
+        var back = Settings.Load();
+        Assert.Equal(60_000, back.Positions["LONG"]); Assert.False(back.Positions.ContainsKey("short"));
+    }
+
+    [Fact]
+    public async Task Tracks_effects_and_equalizer_work_on_a_playing_video()
+    {
+        Make("-f", "lavfi", "-i", "testsrc=size=640x360:rate=25", "-f", "lavfi", "-i", "sine=frequency=440", "-f", "lavfi", "-i", "sine=frequency=880",
+            "-t", "4", "-map", "0", "-map", "1", "-map", "2", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", At("two.mkv"));
+        var p = new Player(IntPtr.Zero);
+        p.Play(At("two.mkv"));
+        Assert.True(await Until(() => p.State == PlayState.Playing && p.Time > 500));
+        var audio = p.Tracks(TrackKind.Audio).Where(t => t.Id >= 0).ToList();
+        Assert.Equal(2, audio.Count);
+        p.SetTrack(TrackKind.Audio, audio[1].Id);
+        Assert.True(await Until(() => p.Track(TrackKind.Audio) == audio[1].Id));
+        Assert.True(Vlc.EqualizerPresets().Count > 5);
+        p.Use(new Effects { Equalizer = true, Bands = Vlc.Preset(3).Bands, Adjust = true, Brightness = 1.2f, Aspect = "4:3", AudioDelayMs = 100 });
+        Assert.True(await Until(() => p.Time > 1500));
+    }
+
+    [Fact]
     public void Dvr_addresses_and_saved_password()
     {
         var d = new Device { Host = "192.168.1.108", User = "admin", Brand = Brand.Dahua };
