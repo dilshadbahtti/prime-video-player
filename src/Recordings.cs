@@ -10,9 +10,13 @@ public static class Recordings
 {
     public static string Ffmpeg { get; set; } = Path.Combine(AppContext.BaseDirectory, "engine", "ffmpeg.exe");
     public static readonly string[] DvrKinds = { ".dav", ".264", ".h264", ".265", ".h265", ".hevc", ".ifv" };
-    public static readonly string[] Kinds = DvrKinds.Concat(new[] { ".mp4", ".mkv", ".avi", ".mov", ".ts", ".m2ts", ".mpg", ".mpeg", ".ps", ".vob", ".flv", ".wmv", ".webm", ".asf", ".3gp" }).ToArray();
+    public static readonly string[] Kinds = DvrKinds.Concat(new[] { ".mp4", ".mkv", ".avi", ".mov", ".ts", ".m2ts", ".mpg", ".mpeg", ".ps", ".vob", ".flv", ".wmv", ".webm", ".asf", ".3gp",
+        ".m4v", ".mts", ".m2v", ".mpe", ".ogv", ".mxf", ".dv", ".rm", ".rmvb", ".divx", ".f4v", ".qt", ".3g2", ".amv" }).ToArray();
+    public static readonly string[] AudioKinds = { ".mp3", ".aac", ".m4a", ".flac", ".wav", ".ogg", ".opus", ".wma", ".ac3", ".aiff", ".mka" };
 
     public static bool IsDvr(string path) => DvrKinds.Contains(Path.GetExtension(path).ToLowerInvariant());
+    public static bool IsAudio(string path) => AudioKinds.Contains(Path.GetExtension(path).ToLowerInvariant());
+    public static bool IsMedia(string path) => IsVideo(path) || IsAudio(path);
     public static bool IsVideo(string path) => Kinds.Contains(Path.GetExtension(path).ToLowerInvariant());
 
     private static async Task<(bool Ok, string Error)> RunAsync(IEnumerable<string> args, CancellationToken stop)

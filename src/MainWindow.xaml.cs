@@ -154,7 +154,7 @@ public partial class MainWindow : Window
     // ------------------------------------------------------------ files
     private async void OpenFiles_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Multiselect = true, Filter = "Video and DVR files|" + string.Join(";", Recordings.Kinds.Select(k => "*" + k)) + "|All files|*.*" };
+        var dlg = new OpenFileDialog { Multiselect = true, Filter = "Video, audio and DVR files|" + string.Join(";", Recordings.Kinds.Concat(Recordings.AudioKinds).Select(k => "*" + k)) + "|All files|*.*" };
         if (dlg.ShowDialog(this) == true) await OpenAsync(dlg.FileNames.ToList());
     }
 
@@ -163,7 +163,7 @@ public partial class MainWindow : Window
         var dlg = new OpenFolderDialog { Title = "Folder with recordings (folders inside are searched too)" };
         if (dlg.ShowDialog(this) != true) return;
         var found = Directory.EnumerateFiles(dlg.FolderName, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
-            .Where(Recordings.IsVideo).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+            .Where(Recordings.IsMedia).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
         if (found.Count == 0) { Say("No video files in this folder."); return; }
         await OpenAsync(found);
     }
@@ -175,7 +175,7 @@ public partial class MainWindow : Window
         var chosen = 0;
         if (files.Count == 1 && screens == 1 && Path.GetDirectoryName(files[0]) is { } folder)
         {
-            var near = Directory.EnumerateFiles(folder, "*", new EnumerationOptions { IgnoreInaccessible = true }).Where(Recordings.IsVideo)
+            var near = Directory.EnumerateFiles(folder, "*", new EnumerationOptions { IgnoreInaccessible = true }).Where(Recordings.IsAudio(files[0]) ? Recordings.IsAudio : Recordings.IsVideo)
                 .Order(StringComparer.CurrentCultureIgnoreCase).ToList();
             var at = near.FindIndex(f => f.Equals(files[0], StringComparison.OrdinalIgnoreCase));
             if (at >= 0) { chosen = at; items = near.Select(f => new FileItem(Path.GetFileName(f), f)).ToList(); }

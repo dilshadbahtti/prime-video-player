@@ -66,7 +66,7 @@ public sealed class VideoTile : Border
     {
         _player ??= new Player(_surface.Handle);
         Source = source; Label = label; Live = live;
-        _host.Visibility = Visibility.Visible;
+        _host.Visibility = Recordings.IsAudio(source) ? Visibility.Hidden : Visibility.Visible;   // sound only: keep the logo
         _player.Play(source, options);
     }
 

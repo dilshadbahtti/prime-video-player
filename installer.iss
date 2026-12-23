@@ -127,6 +127,73 @@ Root: HKA; Subkey: "Software\Classes\.asf"; ValueType: string; ValueData: "Prime
 Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".3gp"; ValueData: "PrimeVideoPlayer.Video"
 Root: HKA; Subkey: "Software\Classes\.3gp\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\.3gp"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".m4v"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.m4v\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.m4v"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".m4v"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mts"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.mts\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.mts"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".mts"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".m2v"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.m2v\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.m2v"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".m2v"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mpe"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.mpe\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.mpe"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".mpe"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ogv"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.ogv\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.ogv"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".ogv"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mxf"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.mxf\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.mxf"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".mxf"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".dv"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.dv\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.dv"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".dv"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".rm"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.rm\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.rm"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".rm"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".rmvb"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.rmvb\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.rmvb"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".rmvb"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".divx"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.divx\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.divx"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".divx"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".f4v"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.f4v\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.f4v"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".f4v"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".qt"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.qt\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.qt"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".qt"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".3g2"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.3g2\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.3g2"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".3g2"; ValueData: ""
+Root: HKA; Subkey: "Software\PrimeVideoPlayer\Capabilities\FileAssociations"; ValueType: string; ValueName: ".amv"; ValueData: "PrimeVideoPlayer.Video"
+Root: HKA; Subkey: "Software\Classes\.amv\OpenWithProgids"; ValueType: string; ValueName: "PrimeVideoPlayer.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.amv"; ValueType: string; ValueData: "PrimeVideoPlayer.Video"; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".amv"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".mp3"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".aac"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".m4a"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".flac"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".wav"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".ogg"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".opus"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".wma"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".ac3"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".aiff"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\PrimeVideoPlayer.exe\SupportedTypes"; ValueType: string; ValueName: ".mka"; ValueData: ""
 
 [Run]
 Filename: "{app}\PrimeVideoPlayer.exe"; Description: "Open Prime Video Player"; Flags: postinstall nowait skipifsilent
