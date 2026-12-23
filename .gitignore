@@ -8,3 +8,5 @@ icon-preview.png
 *.user
 .vs/
 engine/
+TestResults/
+*.dmp
