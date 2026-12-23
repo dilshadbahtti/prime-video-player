@@ -1,0 +1,64 @@
+<Window x:Class="PrimeVideoPlayer.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Prime Video Player" Width="1320" Height="780" MinWidth="820" MinHeight="480" Icon="app.ico" Background="#1C1F26" AllowDrop="True" Drop="Window_Drop">
+    <DockPanel>
+        <Border x:Name="TopBar" DockPanel.Dock="Top" Background="#262B36" Padding="4">
+            <WrapPanel>
+                <Button Content="📂 Open files" Click="OpenFiles_Click"/>
+                <Button Content="🗀 Open folder" Click="OpenFolder_Click"/>
+                <Button Content="💬 Subtitles" Click="Subtitles_Click" ToolTip="Load a subtitle file"/>
+                <Button Content="📷 Snapshot" Click="Snapshot_Click" ToolTip="Save the picture (S)"/>
+                <Button Content="💾 Save as MP4" Click="Export_Click" ToolTip="Convert a video, or cut a part of it"/>
+                <Button Content="⛶ Full screen" Click="Full_Click" ToolTip="F or F11, Esc to leave"/>
+                <ToggleButton x:Name="DvrMode" Content="📹 DVR" Margin="14,2,2,2" Padding="12,5" Checked="Dvr_Click" Unchecked="Dvr_Click" ToolTip="Cameras and DVR recordings"/>
+                <WrapPanel x:Name="DvrTools" Visibility="Collapsed">
+                    <Button Content="➕ Add DVR" Click="AddDevice_Click"/>
+                    <Button Content="🕒 DVR recording" Click="Recorded_Click"/>
+                    <Button x:Name="RecordButton" Content="⏺ Record live" Click="Record_Click"/>
+                    <TextBlock Text="Screens:" Foreground="White" VerticalAlignment="Center" Margin="10,0,4,0"/>
+                    <Button Content="1" Tag="1" Click="Layout_Click"/><Button Content="4" Tag="2" Click="Layout_Click"/>
+                    <Button Content="9" Tag="3" Click="Layout_Click"/><Button Content="16" Tag="4" Click="Layout_Click"/>
+                </WrapPanel>
+            </WrapPanel>
+        </Border>
+        <Border x:Name="BottomBar" DockPanel.Dock="Bottom" Background="#262B36" Padding="8,4">
+            <StackPanel>
+                <DockPanel>
+                    <TextBlock x:Name="TimeText" DockPanel.Dock="Right" Foreground="White" Margin="8,0,0,0" Text="00:00 / 00:00"/>
+                    <Slider x:Name="Seek" Maximum="1000" IsMoveToPointEnabled="True"/>
+                </DockPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <TextBlock Text="Speed" Foreground="White" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                        <ComboBox x:Name="Speed" Width="66" VerticalAlignment="Center" SelectionChanged="Speed_Changed"/>
+                        <CheckBox x:Name="Muted" Content="Mute" Foreground="White" VerticalAlignment="Center" Margin="12,0,4,0" Click="Volume_Changed"/>
+                        <Slider x:Name="Volume" Width="110" Maximum="100" Value="80" VerticalAlignment="Center" ValueChanged="Volume_Changed"/>
+                    </StackPanel>
+                    <WrapPanel>
+                        <Button Content="⏮" Click="Previous_Click" ToolTip="Previous file"/>
+                        <Button x:Name="PlayButton" Content="▶ / ⏸" Click="PlayPause_Click" ToolTip="Space"/>
+                        <Button Content="⏹" Click="Stop_Click" ToolTip="Stop"/>
+                        <Button Content="⏭" Click="Next_Click" ToolTip="Next file"/>
+                        <Button Content="☰ List" Click="List_Click" ToolTip="Show or hide the list of files"/>
+                        <Button Content="Frame ▸" Click="Frame_Click" ToolTip="One picture forward (.)"/>
+                        <CheckBox x:Name="AllTiles" Visibility="Collapsed" Content="Control all screens" Foreground="White" VerticalAlignment="Center" Margin="10,0"/>
+                        <TextBlock x:Name="Status" Foreground="#C9D1E0" VerticalAlignment="Center" Margin="10,0"/>
+                    </WrapPanel>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+        <TabControl x:Name="Side" DockPanel.Dock="Left" Width="250" Visibility="Collapsed">
+            <TabItem Header="Files">
+                <ListBox x:Name="Playlist" MouseDoubleClick="Playlist_DoubleClick" DisplayMemberPath="Name"/>
+            </TabItem>
+            <TabItem x:Name="DvrTab" Header="DVR / NVR" Visibility="Collapsed">
+                <DockPanel>
+                    <WrapPanel DockPanel.Dock="Bottom">
+                        <Button Content="Show all cameras" Click="ShowAll_Click"/><Button Content="Edit" Click="EditDevice_Click"/><Button Content="Remove" Click="RemoveDevice_Click"/>
+                    </WrapPanel>
+                    <TreeView x:Name="Devices" MouseDoubleClick="Devices_DoubleClick"/>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+        <UniformGrid x:Name="Wall" Rows="1" Columns="1"/>
+    </DockPanel>
+</Window>

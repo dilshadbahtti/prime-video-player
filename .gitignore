@@ -1,0 +1,10 @@
+bin/
+obj/
+publish/
+release/
+icon-preview.png
+*.pfx
+*.cer
+*.user
+.vs/
+engine/
