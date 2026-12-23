@@ -23,6 +23,7 @@ Name: "assoc"; Description: "Open video and DVR files with Prime Video Player"
 
 [Files]
 Source: "publish\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "THIRD-PARTY.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Prime Video Player"; Filename: "{app}\PrimeVideoPlayer.exe"

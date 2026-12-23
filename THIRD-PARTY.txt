@@ -1,0 +1,8 @@
+Prime Video Player uses these programs, unchanged, each under its own licence:
+
+VLC media player engine (libvlc and plugins), version 3.0.20, by VideoLAN - GNU GPL v2 or later / LGPL v2.1 or later.
+  Licence: engine\vlc\COPYING.txt    Source: https://download.videolan.org/pub/videolan/vlc/3.0.20/
+
+FFmpeg (GPL build), version N-129710-g23f0980955 - GNU GPL v3 or later.
+  Licence: https://www.gnu.org/licenses/gpl-3.0.html    Source: https://github.com/FFmpeg/FFmpeg/commit/23f0980955
+  Build scripts: https://github.com/BtbN/FFmpeg-Builds
